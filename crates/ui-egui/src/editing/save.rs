@@ -269,11 +269,45 @@ impl PdfCraftApp {
         let result = self.host_save.as_ref()?(name, &bytes, target != SaveTarget::InPlace);
         match result {
             Ok(()) if target == SaveTarget::Copy => Some(true),
-            Ok(()) => Some(self.finish_save(ctx, id, bytes, None)),
+            Ok(()) => {
+                if target == SaveTarget::InPlace {
+                    self.host_saved.insert(id);
+                }
+                Some(self.finish_save(ctx, id, bytes, None))
+            }
             Err(e) => {
                 self.notify_fmt("Couldn't save {name}: {e}", &[("name", name), ("e", &e)]);
                 Some(false)
             }
+        }
+    }
+
+    /// Host mode, every 10 s: write back through the page each changed document that the page has
+    /// already taken a Save for. A new blank document is never written, so no file appears by itself.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn autosave_to_page(&mut self, ctx: &egui::Context, now: web_time::Instant) {
+        const EVERY: web_time::Duration = web_time::Duration::from_secs(10);
+        if self.host_save.is_none() {
+            return;
+        }
+        if let Some(at) = self.host_autosave_at
+            && now < at
+        {
+            ctx.request_repaint_after(at - now);
+            return;
+        }
+        self.host_autosave_at = Some(now + EVERY);
+        ctx.request_repaint_after(EVERY);
+        if self.pending_save.is_some() {
+            return;
+        }
+        for id in self.dirty_documents() {
+            if !self.host_saved.contains(&id) {
+                continue;
+            }
+            let Some(name) = self.session.get(id).map(|d| d.name.clone()) else { continue };
+            // A refused save is reported by `save_to_host` and the document stays changed.
+            let _ = self.save_to_host(ctx, id, &name, SaveTarget::InPlace);
         }
     }
 

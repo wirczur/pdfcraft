@@ -430,6 +430,10 @@ impl PdfCraftApp {
             screen_mode: Default::default(),
             screen_mode_before_full_screen: Default::default(),
             host_save: None,
+            #[cfg(any(target_arch = "wasm32", test))]
+            host_saved: Default::default(),
+            #[cfg(any(target_arch = "wasm32", test))]
+            host_autosave_at: None,
             host_dirty: None,
             os_events: None,
             close_guard: None,

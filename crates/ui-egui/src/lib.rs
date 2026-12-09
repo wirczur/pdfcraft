@@ -569,6 +569,12 @@ pub struct PdfCraftApp {
     screen_mode_before_full_screen: craft::ui::shell::ScreenMode,
     /// Saves documents through a connected embedding page instead of the browser picker.
     pub host_save: Option<HostSaveFn>,
+    /// Documents the page has taken a Save for: AutoSave writes only these back through it.
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub(crate) host_saved: std::collections::HashSet<DocId>,
+    /// Host mode: when the next AutoSave through the page is due.
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub(crate) host_autosave_at: Option<web_time::Instant>,
     /// Reports unsaved work, or an open OCR review, to the embedding page (web, see [`HostDirtyFn`]).
     pub host_dirty: Option<HostDirtyFn>,
     /// Requests from the operating system, polled at the start of every frame's logic (macOS Apple

@@ -169,9 +169,11 @@ impl PdfCraftApp {
         }
     }
 
-    /// The web keeps no recovery folder: nothing is autosaved.
+    /// The web keeps no recovery folder: a page that hosts PdfCraft takes the autosaves instead.
     #[cfg(target_arch = "wasm32")]
-    pub(crate) fn autosave_tick(&mut self, _ctx: &egui::Context, _now: web_time::Instant) {}
+    pub(crate) fn autosave_tick(&mut self, ctx: &egui::Context, now: web_time::Instant) {
+        self.autosave_to_page(ctx, now);
+    }
 
     /// Opens the offer for the first entry a previous run left, once nothing else (a password
     /// prompt of an entry just recovered) is in front, and acts on the answer. Called once per
