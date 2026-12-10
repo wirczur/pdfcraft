@@ -570,10 +570,10 @@ pub struct PdfCraftApp {
     /// Saves documents through a connected embedding page instead of the browser picker.
     pub host_save: Option<HostSaveFn>,
     /// Documents the page has taken a Save for: AutoSave writes only these back through it.
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(target_arch = "wasm32")]
     pub(crate) host_saved: std::collections::HashSet<DocId>,
     /// Host mode: when the next AutoSave through the page is due.
-    #[cfg(any(target_arch = "wasm32", test))]
+    #[cfg(target_arch = "wasm32")]
     pub(crate) host_autosave_at: Option<web_time::Instant>,
     /// Reports unsaved work, or an open OCR review, to the embedding page (web, see [`HostDirtyFn`]).
     pub host_dirty: Option<HostDirtyFn>,

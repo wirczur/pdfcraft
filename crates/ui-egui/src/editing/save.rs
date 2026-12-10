@@ -270,8 +270,11 @@ impl PdfCraftApp {
         match result {
             Ok(()) if target == SaveTarget::Copy => Some(true),
             Ok(()) => {
-                if target == SaveTarget::InPlace {
-                    self.host_saved.insert(id);
+                #[cfg(target_arch = "wasm32")]
+                {
+                    if target == SaveTarget::InPlace {
+                        self.host_saved.insert(id);
+                    }
                 }
                 Some(self.finish_save(ctx, id, bytes, None))
             }
