@@ -11,9 +11,12 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #f1f1f3; }
       canvas { width: 100%; height: 100%; display: block; outline: none; }
       @media (prefers-color-scheme: dark) { html, body { background: #19191c; } }
+      #pdfcraft_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: #555; font: 14px system-ui, sans-serif; pointer-events: none; }
     </style>
   </head>
   <body>
     <canvas id="pdfcraft"></canvas>
+    <div id="pdfcraft_loading">Loading PdfCraft&hellip;</div>
   </body>
 </html>

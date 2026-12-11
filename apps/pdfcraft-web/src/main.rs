@@ -107,6 +107,13 @@ fn main() {
                 }),
             )
             .await;
+        // The page shows a loading note until the app starts; then it is removed, or replaced by the failure.
+        if let Some(el) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.get_element_by_id("pdfcraft_loading")) {
+            match &started {
+                Ok(()) => el.remove(),
+                Err(_) => el.set_inner_html("<p>PdfCraft failed to start.</p><p>A browser with WebGL2 is required.</p>"),
+            }
+        }
         if let Err(e) = started {
             eframe::web_sys::console::error_1(&e);
             if let Some(bridge) = app_canvas().as_ref().and_then(host::Bridge::connect) {
